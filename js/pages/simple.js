@@ -34,7 +34,7 @@ export default {
     const priceLine = h('div', { class: 'price-line' });
 
     const encOnly = [], chunkOnly = [];
-    let yLabel = null, optLabel = null;
+    let yLabel = null, optLabel = null, keyBlock = null;
     const versionHint = h('small', { class: 'version-hint', hidden: true });
     const co = (el) => { chunkOnly.push(el); return el; };
     const eo = (el) => { encOnly.push(el); return el; };
@@ -52,7 +52,7 @@ export default {
           eo(co(h('div', { class: 'checks' },
             h('label', { class: 'check' }, compress, h('span', {}, 'Архівувати перед кодуванням', h('small', {}, 'zlib / bz2 / lzma'))),
             optLabel = h('label', { class: 'check' }, optimize, h('span', {}, 'Максимальна оптимізація маркера', h('small', {}, 'мінімальний маркер, що проходить перевірку'))))))),
-        h('div', {}, stepLabel(5, 'Ключ'), key)),
+        keyBlock = h('div', {}, stepLabel(5, 'Ключ'), key)),
       h('div', { class: 'tool-buttons' }, priceLine, btnPreview, eo(btnCheck), btnDownload, verifyBox));
 
     const main = h('div', { class: 'tool-main' }, lab.el);
@@ -72,7 +72,8 @@ export default {
       if (optLabel) optLabel.hidden = qim;
       versionHint.hidden = !qim;
       versionHint.textContent = qim ? 'Стійка до Telegram: дані в коефіцієнтах JPEG. Фото більше 1280 px буде зменшено, результат — JPEG (його й надсилайте як фото).' : '';
-      key.placeholder = NEEDS_KEY[versionSel.value] ? 'обов’язковий (число або текст)' : versionSel.value === 'basic1' || versionSel.value === 'basic3' ? 'не потрібен для цієї версії' : 'порожньо — без ключа';
+      keyBlock.hidden = versionSel.value === 'basic1' || versionSel.value === 'basic3';        // ці версії ключа не мають
+      key.placeholder = NEEDS_KEY[versionSel.value] ? 'обов’язковий (число або текст)' : 'порожньо — без ключа';
       const has = S.photo?.id, enc = S.mode === 'encode';
       btnPreview.textContent = enc ? 'Передперегляд' : 'Розкодувати';
       btnPreview.disabled = !has || S.busy > 0;

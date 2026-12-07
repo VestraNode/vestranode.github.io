@@ -17,8 +17,11 @@ export function mountWork(body, { pid, project, defs, graph, onEdit }) {
   const lab = new Lab({ terminal: term, mode: 'encode', compact: true });
   const S = { mode: 'encode', photos: {}, values: {}, enc: null, dec: null, dirty: false, busy: 0, seq: 0, pyInfo: null };
 
-  const imports = graph.nodes.filter((n) => n.type.startsWith('import_'));
   const stego = graph.nodes.find((n) => n.type === 'stego');
+  const keyless = ['basic1', 'basic3'].includes(stego?.params?.version);
+  // у BasicV1/V3 нода «Імпорт ключа», яка більше ні до чого не веде, не має чого питати
+  const unusedKey = (n) => keyless && n.type === 'import_key' && !graph.edges.some((e) => e.from[0] === n.id && !(e.to[0] === stego.id && e.to[1] === 'key'));
+  const imports = graph.nodes.filter((n) => n.type.startsWith('import_') && !unusedKey(n));
   const stegoImg = graph.edges.find((e) => stego && e.to[0] === stego.id && e.to[1] === 'image');
   const mainImageNode = (stegoImg && nodeById[stegoImg.from[0]]?.type === 'import_image') ? stegoImg.from[0] : (imports.find((n) => n.type === 'import_image')?.id || null);
   const stegoInput = (name, def) => { const v = Number(stego?.inputs?.[name]); return Number.isFinite(v) && v > 0 ? v : def; };

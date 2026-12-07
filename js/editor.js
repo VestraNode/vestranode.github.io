@@ -13,11 +13,19 @@ export class NodeEditor {
   constructor(opts) {
     this.readonly = !!opts.readonly; this.defs = opts.defs; this.graph = opts.graph; this.onChange = opts.onChange || (() => {}); this.prefs = opts.prefs || {};
     this.byType = Object.fromEntries(this.defs.nodes.map((n) => [n.id, n]));
+    this.dropStaleLinks();
     this.cat = Object.fromEntries(this.defs.categories.map((c) => [c.id, c]));
     this.types = this.defs.types;
     this.sel = new Set(); this.selEdge = null; this.view = this.graph.view || { x: 0, y: 0, zoom: Math.max(1, autoFactor()) };
     this.nodeEls = new Map(); this.ports = new Map(); this.portOff = new Map(); this.hist = []; this.future = [];
     this.build();
+  }
+
+  // Збережений раніше зв'язок на вхід, якого в обраної версії стего вже немає (ключ у BasicV1/V3), прибираємо з графа
+  dropStaleLinks() {
+    const stego = this.graph.nodes.find((n) => n.type === 'stego');
+    if (!stego || this.ports_in(stego).some((p) => p.name === 'key')) return;
+    this.graph.edges = this.graph.edges.filter((e) => !(e.to[0] === stego.id && e.to[1] === 'key'));
   }
 
   // ===================================================================== побудова DOM
