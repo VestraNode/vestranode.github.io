@@ -110,6 +110,9 @@ function traceCurve(ctx, pts) {
 // ===================================================================== Lab
 const PULSE_MS = 3000;
 const GRID_PX = 1000;
+// Лише ці версії пишуть дані чанками. Решта (BasicV1–V4, ChunkyV2QIM) розсипають біти чи блоки по всьому фото,
+// тож карта «використаних чанків» для них запалювала б усю сітку й нічого не показувала.
+const CHUNKED = new Set(['SChunky', 'ChunkyV1.1']);
 
 export class Lab {
   /**
@@ -213,9 +216,12 @@ export class Lab {
     if ('mode' in patch) this.refreshSteg2();
   }
 
+  result() { return this.data.mode === 'decode' ? this.data.dec : this.data.enc; }
+  chunkless() { const v = this.result()?.stats?.version; return !!v && !CHUNKED.has(v); }
+
   usedCells() {
-    const a = this.data.analysis, src = this.data.mode === 'decode' ? this.data.dec : this.data.enc;
-    if (!a || !src || !src.used_cells || src.chunk_size !== a.chunk_size) return null;
+    const a = this.data.analysis, src = this.result();
+    if (!a || !src || !src.used_cells || this.chunkless() || src.chunk_size !== a.chunk_size) return null;
     if (!src._used) src._used = new Int32Array(b64ToBuf(src.used_cells));
     return src._used;
   }
@@ -249,7 +255,7 @@ export class Lab {
     this.tfView.hidden = this.tfBlink.hidden = this.data.mode === 'analysis';      // у «Стегоаналізі» використаних чанків немає — ці два налаштування зайві
     this.tf1.querySelector('small').textContent = this.data.mode === 'analysis' ? 'Стегоаналіз (фото 3)' : 'Стегоаналіз (фото 3 і 4)';
     this.viewSeg.replaceChildren(...[['noise', 'Шумність'], ['used', 'Використані чанки']].map(([id, label]) =>
-      h('button', { class: this.s.view === id ? 'on' : '', disabled: id === 'used' && !usedOk, onclick: () => { this.s.view = id; this.pulseStart = performance.now(); this.render(); } }, label)));
+      h('button', { class: this.s.view === id ? 'on' : '', disabled: id === 'used' && !usedOk, title: id === 'used' && this.chunkless() ? 'Ця версія стего не ділить фото на чанки' : '', onclick:() => { this.s.view = id; this.pulseStart = performance.now(); this.render(); } }, label)));
   }
 
   frame(f, key, build) { if (f.dataset.key === key) return; f.dataset.key = key; f.replaceChildren(build()); }
@@ -384,7 +390,7 @@ export class Lab {
       ['Розмір чанка', `${a.chunk_size} × ${a.chunk_size} px`, `макс. шум чанка: ${a.max_possible}`],
       ['Чанків у сітці', fmtInt(hs.total), `${a.cols} × ${a.rows}`], ['Чанків із шумом', fmtInt(hs.nonzero), fmtPct(hs.nonzero, hs.total)],
       ['Шум чанка: середній / макс.', `${fmtNum(hs.mean, 1)} / ${hs.max}`, `${fmtPct(hs.max, a.max_possible)} від теор. максимуму`]];
-    if (st) chunks.push(['Чанків використано', fmtInt(st.chunks_used), fmtPct(st.chunks_used, st.chunks_total)]);
+    if (st && !this.chunkless()) chunks.push(['Чанків використано',fmtInt(st.chunks_used), fmtPct(st.chunks_used, st.chunks_total)]);
     groups.push(['Фото і чанки', chunks]);
     const noise = [['Шумних каналів — до', fmtInt(a.noise_channels), fmtPct(a.noise_channels, a.width * a.height * 3)], ['Індекс забрудненості — до', fmtIdx(a.pollution_index), 'ширина·висота·3 / шумні канали']];
     if (enc && st) {
@@ -408,7 +414,7 @@ export class Lab {
         ['Використано всього', fmtBytes(st.used_bytes), 'дані + заголовок + маркери'], ['Обсяг прихованої інформації', fmtBytes(st.payload_bytes), capacity ? fmtPct(st.payload_bytes, capacity) + ' місткості' : ''],
         ['Службові: заголовок', fmtBytes(st.header_bytes)]);
       if (st.telegram) cap.push(['Службові: корекція помилок', `${st.telegram.ecc_parity} байт`, 'Рід—Соломон на кожні 255 байт'], ['Блоків 8×8 задіяно', fmtInt(st.telegram.blocks_used), fmtPct(st.telegram.blocks_used, st.telegram.blocks_total)]);
-      else cap.push(['Службові: маркери чанків', fmtBytes(st.marker_bytes), `${fmtInt(st.chunks_used)} чанків: №1 — ${st.marker_pixels_first || 2} піксел., решта — ${st.marker_pixels}`],
+      else if (!this.chunkless()) cap.push(['Службові: маркери чанків',fmtBytes(st.marker_bytes), `${fmtInt(st.chunks_used)} чанків: №1 — ${st.marker_pixels_first || 2} піксел., решта — ${st.marker_pixels}`],
         ['Піксели маркера (M)', String(st.marker_pixels), st.version === 'ChunkyV1.1' ? `${st.marker_bpc} біт на канал; план M=${st.marker_pixels_safe}` : 'підібрано під кількість чанків']);
       if (st.lsb_changes != null) cap.push(['LSB matching (±1 за шумом)', fmtInt(st.lsb_changes), 'значень каналів змінено у бік меншого шуму'], ['Циклів перевірки', String(st.cycles), `усунено збігів: ${fmtInt(st.marker_fixes)}`]);
     }
