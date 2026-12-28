@@ -25,7 +25,7 @@ const prettyBytes = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} МБ` : 
 export default {
   mount(root) {
     const body = h('div', { class: 'admin-body' });
-    const tabs = [['overview', '📈 Огляд'], ['users', '👥 Користувачі'], ['projects', '📁 Проєкти'], ['activity', '🧾 Активність'], ['ops', '🗂 Архів (30 днів)'], ['payments', '💳 Платежі'], ['promos', '🎟 Промокоди'], ['pyorders', '🐍 Коди .py'], ['config', '⚙ Налаштування'], ['logs', '⚠ Помилки']];
+    const tabs = [['overview', '📈 Огляд'], ['users', '👥 Користувачі'], ['projects', '📁 Проєкти'], ['activity', '🧾 Активність'], ['ops', '🗂 Архів (30 днів)'], ['payments', '💳 Платежі'], ['promos', '🎟 Промокоди'], ['pyorders', '🐍 Коди .py'], ['testlab', '🧬 Тестування'], ['config', '⚙ Налаштування'], ['logs', '⚠ Помилки']];
     const seg = h('div', { class: 'seg admin-seg' });
     let tab = sessionStorage.getItem('admin-tab') || 'overview';
     const show = async (id) => {
@@ -397,7 +397,7 @@ export default {
         h('td', {}, h('span', { class: `tag ${l.level === 'error' ? 'bad' : 'gold'}` }, l.level)), h('td', {}, l.source), h('td', { class: 'ellip wide' }, l.message), h('td', {}, l.path || ''), h('td', {}, l.ip || ''))), 'Помилок не було.'));
     }
 
-    const VIEWS = { overview, users, projects: projectsView, activity, ops, payments, promos, pyorders, config: configView, logs };
+    const VIEWS = { overview, users, projects: projectsView, activity, ops, payments, promos, pyorders, testlab: async () => (await import('./admin_testlab.js')).default(), config: configView, logs };
     root.append(h('div', { class: 'page admin-page' }, h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, '🛡 Адмін-панель'), h('div', { class: 'sub' }, 'Користувачі, пакселі, проєкти та архів операцій')), seg), body));
     show(VIEWS[tab] ? tab : 'overview');
   },
