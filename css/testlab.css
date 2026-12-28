@@ -1,5 +1,9 @@
 /* testlab.css — вкладка «Тестування» в адмін-панелі */
-.tl { display: grid; gap: 1rem; }
+.tl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.tl .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.875rem; align-content: start; }
+.tl .card > h3, .tl .card > p, .tl .card > div > h3 { margin: 0; }
+.tl .card:empty { display: none; }
+.tl label.tl-checks { gap: 0.5rem; align-items: center; cursor: pointer; }
 .tl-sub { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .tl-sub .seg { flex-wrap: wrap; }
 .tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.875rem; }
@@ -16,8 +20,8 @@
 .tl-row .input { width: auto; min-width: 7rem; } .tl-row select.input { padding-right: 1.6rem; }
 .tl-note { color: var(--muted); font-size: 0.8125rem; }
 .tl-cur { font-family: ui-monospace, Consolas, monospace; font-size: 0.8125rem; color: var(--muted); }
-.tl-facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
-.tl-fac h4 { margin: 0 0 0.375rem; font-size: 0.8125rem; color: var(--muted); font-weight: 600; }
+.tl-facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem 2.5rem; align-items: start; }
+.tl-fac h4 { margin: 0 0 0.5rem;font-size: 0.8125rem; color: var(--muted); font-weight: 600; }
 .tl-fac .r { display: grid; grid-template-columns: 8.5rem 1fr 2.2rem; gap: 0.5rem; align-items: center; font-size: 0.8125rem; padding: 0.1rem 0; }
 .tl-fac .r span.b { height: 0.5rem; border-radius: 62.4375rem; background: var(--card-2); overflow: hidden; } .tl-fac .r span.b i { display: block; height: 100%; background: var(--accent); }
 .tl-fac .r em { font-style: normal; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
