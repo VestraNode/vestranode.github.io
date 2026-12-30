@@ -19,7 +19,6 @@ const ROUTES = {
   '/project': () => import('./pages/project.js'),
   '/admin': () => import('./pages/admin.js'),
   '/share': () => import('./pages/share.js'),
-  '/device': () => import('./pages/device.js'),
 };
 // сторінки, що працюють без бекенда
 const PUBLIC = new Set(['/', '/login', '/auth', '/help', '/settings']);
@@ -44,7 +43,6 @@ const PAGE_META = {
   '/login': ['Вхід і реєстрація', 'Увійдіть у VestraNode через пошту, Google чи Discord.'],
   '/admin': ['Адмін-панель', 'Керування сайтом.'],
   '/share': ['Спільний проєкт', 'Проєкт, яким поділилися за посиланням.'],
-  '/device': ['Вхід у програму', 'Підтвердження входу настільної програми VestraNode.'],
 };
 
 function setPageMeta(path) {
@@ -64,22 +62,8 @@ export function parseHash() {
 export const ready = () => booted;
 export const go = (to) => { if (location.hash.replace(/^#/, '') === to) route(); else location.hash = to; };
 
-// Вхід із настільної програми: поки його не підтверджено, будь-який вхід чи реєстрація (пошта, Google, Discord, меню зверху)
-// мають повернути на сторінку підтвердження. Пам'ятаємо лише в цій вкладці й не довше, ніж діє сам код (10 хвилин).
-const DEVICE_KEY = 'vn:pending-device';
-export function rememberDevice(code) {
-  if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return;
-  try { sessionStorage.setItem(DEVICE_KEY, JSON.stringify({ code, until: Date.now() + 10 * 60 * 1000 })); } catch { /* сховище недоступне */ }
-}
-export function forgetDevice() { try { sessionStorage.removeItem(DEVICE_KEY); } catch { /* сховище недоступне */ } }
-function pendingDevice() {
-  try {
-    const p = JSON.parse(sessionStorage.getItem(DEVICE_KEY));
-    return p && p.until > Date.now() ? `/device?code=${p.code}` : '';
-  } catch { return ''; }
-}
 /** Куди перейти після входу чи реєстрації. */
-export const afterAuthRoute = (next) => pendingDevice() || next || homeRoute();
+export const afterAuthRoute = (next) => next || homeRoute();
 
 let current = null, booted = null;
 
@@ -177,7 +161,6 @@ async function route() {
   await Promise.race([inflight, sleep(4000)]);
   if (stale()) return;
   const r = parseHash();
-  if (r.path === '/device' && r.query.code) rememberDevice(String(r.query.code).toUpperCase());
   if (DESKTOP) {
     if (['/', '/login', '/auth', '/help', '/profile', '/share', '/admin'].includes(r.path)) { location.hash = '#/projects'; return; }
     trackRoute(r);

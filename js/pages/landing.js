@@ -79,7 +79,7 @@ function photoPair() {
 /** Посилання на програму для Windows у Microsoft Store (window.VN_CONFIG.storeUrl; поки порожнє — «скоро»). */
 function storeBadge() {
   const url = window.VN_CONFIG?.storeUrl;
-  const inner = [ico('windows'), h('span', {}, h('small', {}, url ? 'Завантажити з' : 'Програма для Windows'), h('b', {}, url ? 'Microsoft Store' : 'Скоро в Microsoft Store'))];
+  const inner = [ico('windows'), h('span', {}, h('small', {}, url ? 'Завантажити з' : 'Офлайн-програма для Windows'), h('b', {}, url ? 'Microsoft Store' : 'Скоро в Microsoft Store'))];
   return url ? h('a', { class: 'store-badge', href: url, target: '_blank', rel: 'noopener', 'aria-label': 'Завантажити VestraNode із Microsoft Store' }, ...inner)
     : h('div', { class: 'store-badge soon', 'aria-label': 'Програма для Windows скоро з’явиться в Microsoft Store' }, ...inner);
 }
