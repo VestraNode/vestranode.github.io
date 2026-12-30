@@ -231,6 +231,7 @@ function renderTopbar(r) {
     h('a', { href: '/#pricing', onclick: (e) => { e.preventDefault(); scrollToSection('pricing'); } }, 'Пакселі'),
     h('a', { href: '#/help', class: r.path === '/help' ? 'on' : '' }, 'Довідка'),
     h('div', { class: 'nav-dd' }, navDropdown('Ресурси ▾', [
+      ['/reports/', 'Звіти тестування', 'Графіки, таблиці, прогони', false],
       [links.youtube_url || '#', 'YouTube', 'Відео й уроки', true],
       [links.discord_url || '#', 'Discord', 'Спільнота й підтримка', true]])),
     !phone && h('a', { href: '#/projects', class: r.path === '/projects' ? 'on' : '' }, 'Проєкти'),
@@ -273,6 +274,7 @@ function toggleBurgerMenu(btn) {
     item('#/stego', ICON.lock, 'Стего'), item('#/analysis', ICON.chart, 'Стегоаналіз'),
     !noCursor() && item('#/projects', ICON.folder, 'Проєкти'),
     item('/#pricing', ICON.paxel, 'Пакселі', false, () => scrollToSection('pricing')), item('#/help', ICON.help, 'Довідка'),
+    item('/reports/', ICON.chart, 'Звіти тестування'),
     h('hr'), item(links.youtube_url || '#', ICON.yt, 'YouTube', true), item(links.discord_url || '#', ICON.dc, 'Discord', true));
   document.body.append(menu);
   document.addEventListener('pointerdown', outside, true);
