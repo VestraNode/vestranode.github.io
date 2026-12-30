@@ -35,7 +35,7 @@
 .tl .tbl td.m-name { font-weight: 600; }
 .tl-heat td { text-align: center; }
 .tl-thumb { width: 3.75rem; height: 2.5rem; object-fit: cover; border-radius: 0.375rem; border: 1px solid var(--line); background: var(--card-2); display: block; }
-.tl-chart { width: 100%; height: auto; display: block; } .tl-chart text { fill: var(--muted); font-size: 11px; } .tl-chart .grid { stroke: var(--line); stroke-width: 1; } .tl-chart .ax { stroke: var(--faint); }
+.tl-chart { width: 100%; height: auto; display: block; } .tl-chart text { fill: var(--muted); font-size: 11px; } .tl-chart text.axis { fill: var(--text); font-weight: 600; } .tl-chart .grid { stroke: var(--line); stroke-width: 1; } .tl-chart .ax { stroke: var(--faint); }
 .tl-legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; font-size: 0.8125rem; margin-top: 0.375rem; } .tl-legend span { display: inline-flex; align-items: center; gap: 0.375rem; cursor: pointer; } .tl-legend i { width: 1.1rem; height: 0.18rem; border-radius: 1px; display: inline-block; } .tl-legend span.off { opacity: 0.35; }
 .tl-pager { display: flex; gap: 0.625rem; align-items: center; justify-content: center; color: var(--muted); font-size: 0.8125rem; }
 .tl-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.25rem 1.25rem; font-size: 0.8125rem; max-height: 55vh; overflow: auto; }

@@ -61,9 +61,9 @@ async function overview(startPolling) {
     try { await api('/api/admin/testlab/control', { method: 'POST', json: { action, config } }); if (okText) toast(okText, 'ok'); await refresh(); } catch (e) { toast(e.message, 'error'); }
   };
   const cfg = m.control.config;
-  const inTexts = h('input', { class: 'input num', type: 'number', min: 4, max: 20, value: cfg.texts_per_image, style: { width: '5rem' } });
+  const inTexts = h('input', { class: 'input num', type: 'number', min: 4, max: 30, value: cfg.texts_per_image, style: { width: '5rem' } });
   const inMp = h('input', { class: 'input num', type: 'number', min: 0.5, max: 40, step: 0.5, value: cfg.max_mp, style: { width: '5rem' } });
-  const inSize = h('input', { class: 'input num', type: 'number', min: 10, max: 400, value: cfg.dataset_size || 120, style: { width: '5.5rem' } });
+  const inSize = h('input', { class: 'input num', type: 'number', min: 10, max: 2000, value: cfg.dataset_size || 120, style: { width: '5.5rem' } });
   const autoDet = h('input', { type: 'checkbox', checked: cfg.auto_detect !== false });
   const mChecks = m.methods.map((x) => h('label', {}, h('input', { type: 'checkbox', value: x.id, checked: cfg.methods.includes(x.id) }), x.title));
   const saveCfg = () => act('config', { texts_per_image: +inTexts.value, max_mp: +inMp.value, auto_detect: autoDet.checked, methods: mChecks.map((l) => l.firstChild).filter((c) => c.checked).map((c) => c.value) }, 'Налаштування збережено.');
@@ -164,12 +164,15 @@ function summaryView(d, m) {
 }
 
 function chartView(cur, m) {
-  const xs = [['rate', 'щільності вбудовування (біт на значення)'], ['frac', 'заповнення місткості Chunky'], ['text_bytes', 'розміру тексту (байт)'], ['mp', 'розміру фото (Мп)']];
+  const xs = [['rate', 'щільності вбудовування', 'Щільність вбудовування, біт на значення каналу'], ['frac', 'заповнення місткості Chunky', 'Заповнення місткості Chunky, частка (1 = повна)'],
+    ['text_bytes', 'розміру тексту', 'Розмір тексту, байт (логарифмічна шкала)'], ['mp', 'розміру фото', 'Розмір фото, Мп']];
+  const yInfo = m.metrics.find((x) => x.id === (cur.y || S.cy));
+  const yTitle = yInfo ? yInfo.title + (yInfo.unit ? `, ${yInfo.unit}` : '') : '';
   const header = el('div', 'tl-row', h('h3', { style: { margin: 0 } }, 'Графік'), el('label', 'tl-note', 'Показник: ', select(m.metrics.map((x) => [x.id, x.title]), S.cy, (v) => { S.cy = v; S.refreshChart(); })), el('label', 'tl-note', 'залежно від ', select(xs, S.cx, (v) => { S.cx = v; S.refreshChart(); })));
   S.refreshChart = async () => { const c = await api('/api/admin/testlab/curve?' + qs({ ...S.filters, x: S.cx, y: S.cy })); header.parentElement.replaceChildren(chartView(c, m)); };
   const ids = Object.keys(cur.series).filter((k) => cur.series[k].length);
   if (!ids.length) return el('div', 'tl', header, h('p', { class: 'fine-note' }, 'Для графіка поки замало даних.'));
-  const W = 820, H = 340, P = { l: 58, r: 16, t: 14, b: 44 };
+  const W = 820, H = 350, P = { l: 80, r: 22, t: 14, b: 52 };
   const allPts = ids.flatMap((k) => (S.off.has(k) ? [] : cur.series[k]));
   const logX = cur.x === 'text_bytes';
   const tx = (v) => (logX ? Math.log10(Math.max(v, 1)) : v);
@@ -182,7 +185,8 @@ function chartView(cur, m) {
   const ticks = [...new Set(ids.flatMap((k) => cur.series[k].map((p) => p[0])))].sort((a, b) => a - b); let lastX = -1e9;
   ticks.forEach((t) => { if (X(t) - lastX >= 62) { lastX = X(t); svg.append(sv('text', { x: X(t), y: H - P.b + 16, 'text-anchor': 'middle' }, fmtNum(t, t < 1 ? 3 : t < 100 ? 1 : 0))); } });
   svg.append(sv('line', { class: 'ax', x1: P.l, x2: W - P.r, y1: H - P.b, y2: H - P.b }), sv('line', { class: 'ax', x1: P.l, x2: P.l, y1: P.t, y2: H - P.b }),
-    sv('text', { x: (P.l + W - P.r) / 2, y: H - 6, 'text-anchor': 'middle' }, xs.find((x) => x[0] === cur.x)[1]));
+    sv('text', { class: 'axis', x: (P.l + W - P.r) / 2, y: H - 8, 'text-anchor': 'middle' }, xs.find((x) => x[0] === cur.x)[2]),
+    sv('text', { class: 'axis', x: 16, y: (P.t + H - P.b) / 2, 'text-anchor': 'middle', transform: `rotate(-90 16 ${(P.t + H - P.b) / 2})` }, yTitle));
   for (const k of ids) {
     if (S.off.has(k)) continue; const pts = cur.series[k], col = COLORS[k] || '#aaa', dash = m.methods.find((x) => x.id === k)?.real ? '' : '6 4';
     svg.append(sv('path', { d: pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-dasharray': dash }),
