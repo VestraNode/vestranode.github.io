@@ -1,5 +1,6 @@
 // landing.js — головна сторінка (стиль Parsec): hero, макет редактора, приклади, пакселі, підвал
-import { h, state, fmtInt, noCursor } from '../core.js';
+import { h, state, fmtInt, noCursor, select } from '../core.js';
+import { LANGS, savedLang, setLang } from '../i18n.js';
 import { miniGraphSVG, PNG_SKY } from '../graphart.js';
 import { ico } from '../icons.js';
 
@@ -149,7 +150,8 @@ export default {
         h('div', {}, h('h5', {}, 'Акаунт'), h('a', { href: '#/profile' }, 'Профіль'), h('a', { href: '#/settings' }, 'Налаштування')),
         h('div', {}, h('h5', {}, 'Спільнота'), h('a', { href: links.youtube_url || '#', target: '_blank', rel: 'noopener' }, 'YouTube'),
           h('a', { href: links.discord_url || '#', target: '_blank', rel: 'noopener' }, 'Discord'))),
-      h('div', { class: 'footer-bottom' }, `© ${new Date().getFullYear()} Raimex Crucible · VestraNode · `, h('a', { href: '/reports/' }, 'Звіти тестування'), ' · ', h('a', { href: '/privacy/' }, 'Політика конфіденційності')));
+      h('div', { class: 'footer-bottom' }, `© ${new Date().getFullYear()} Raimex Crucible · VestraNode · `, h('a', { href: '/reports/' }, 'Звіти тестування'), ' · ', h('a', { href: '/privacy/' }, 'Політика конфіденційності'),
+        h('div', { class: 'footer-lang' }, select([['', 'Як у системі'], ...Object.entries(LANGS)], savedLang(), setLang, { up: true }))));
 
     root.append(hero, examples, features, pricing, band, footer);
     return () => clearInterval(timer);

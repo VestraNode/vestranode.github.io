@@ -2,6 +2,7 @@
 import { $, h, api, state, store, setUser, onState, toast, applyAppearance, setTheme, LOGO_SVG, fmtInt, backend, checkBackends,
   applyBetterBackend, startBackendWatch, onBackend, getToken, setToken, refreshResourceToken, assetUrl, noCursor, emitState, homeRoute } from './core.js';
 import { installIcons, ico } from './icons.js';
+import { t } from './i18n.js';
 import { DESKTOP, renderDesktopBar, trackRoute } from './desktop.js';
 
 applyAppearance();
@@ -47,7 +48,7 @@ const PAGE_META = {
 
 function setPageMeta(path) {
   const [title, desc] = PAGE_META[path] || PAGE_META['/'];
-  document.title = path === '/' ? title : `${title} — ${BASE_TITLE}`;
+  document.title = path === '/' ? t(title) : `${t(title)} — ${BASE_TITLE}`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', desc);
 }
 

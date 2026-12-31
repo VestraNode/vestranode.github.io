@@ -1,4 +1,6 @@
 // core.js — DOM-хелпери, API, сповіщення, спадні списки, діалоги, сховище налаштувань
+import { LOCALE } from './i18n.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -257,14 +259,14 @@ export function contextMenu(x, y, items) {
 }
 
 // ---------------------------------------------------------------- форматування
-export const fmtInt = (n) => Math.round(n).toLocaleString('uk-UA');
-export const fmtNum = (n, d = 2) => Number(n).toLocaleString('uk-UA', { maximumFractionDigits: d });
+export const fmtInt = (n) => Math.round(n).toLocaleString(LOCALE);
+export const fmtNum = (n, d = 2) => Number(n).toLocaleString(LOCALE, { maximumFractionDigits: d });
 export function fmtBytes(n) {
   const base = Number.isInteger(n) ? fmtInt(n) : fmtNum(n, 1);
   return n >= 1024 ? `${base} Б (${fmtNum(n / 1024, 1)} КБ)` : `${base} Б`;
 }
-export const fmtDate = (iso) => iso ? new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
-export const fmtDay = (iso) => iso ? new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleDateString('uk-UA', { dateStyle: 'long' }) : '—';
+export const fmtDate = (iso) => iso ? new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+export const fmtDay = (iso) => iso ? new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleDateString(LOCALE, { dateStyle: 'long' }) : '—';
 
 export function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 

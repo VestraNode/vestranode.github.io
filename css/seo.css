@@ -2,9 +2,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.5rem; border-bottom: 1px solid #2b303c; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.5rem; border-bottom: 1px solid #2b303c; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; letter-spacing: .04em; color: var(--text); text-decoration: none; }
-.top nav { display: flex; gap: 1.2rem; } .top nav a { color: var(--muted); text-decoration: none; } .top nav a:hover { color: var(--text); }
+.top nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; } .top nav a { color: var(--muted); text-decoration: none; } .top nav a:hover { color: var(--text); }
 main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
 h1 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); line-height: 1.2; margin: 0 0 1rem; }
 h2 { font-size: 1.35rem; margin: 2rem 0 0.4rem; }

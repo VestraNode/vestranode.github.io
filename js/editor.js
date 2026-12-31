@@ -1,4 +1,5 @@
 // editor.js — редактор нод: полотно, ноди, порти за типом, з'єднання, виділення, меню, палітра, інспектор, undo/redo
+import { t as tr } from './i18n.js';
 import { h, $, $$, select, toast, contextMenu, closeCtx, debounce, store, uiScale, autoFactor } from './core.js';
 import { searchField } from './icons.js';
 
@@ -80,7 +81,7 @@ export class NodeEditor {
     const paint = () => {
       const q = search.value.trim().toLowerCase();
       list.replaceChildren(...this.defs.categories.map((c) => {
-        const items = this.defs.nodes.filter((n) => n.category === c.id && !n.permanent && (!q || n.title.toLowerCase().includes(q) || n.desc.toLowerCase().includes(q)));
+        const items = this.defs.nodes.filter((n) => n.category === c.id && !n.permanent && (!q || `${n.title} ${n.desc} ${tr(n.title)} ${tr(n.desc)}`.toLowerCase().includes(q)));
         if (!items.length) return null;
         const open = q ? true : store.get(`pal:${c.id}`, c.id === 'import' || c.id === 'cipher');
         const head = h('button', { class: 'pal-head', style: { '--c': c.color } }, h('i'), h('b', {}, c.label), h('small', {}, items.length), h('span', { class: 'pal-chev' }, open ? '▾' : '▸'));
@@ -153,7 +154,7 @@ export class NodeEditor {
     if (d.permanent && this.graph.nodes.some((n) => n.type === type)) return toast('Нода «Стего» в проєкті лише одна.', 'error');
     if (x === undefined) { const r = this.board.getBoundingClientRect(), c = this.toWorld(r.left + r.width / 2, r.top + r.height / 2); x = c.x - NODE_W / 2 + (this.graph.nodes.length % 5) * 24; y = c.y - 40 + (this.graph.nodes.length % 5) * 24; }
     const node = { id: `n${Date.now().toString(36)}${(uid++).toString(36)}`, type, x: this.snap(x), y: this.snap(y), params: {}, inputs: {} };
-    d.params.forEach((p) => { node.params[p.name] = p.default; });
+    d.params.forEach((p) => { node.params[p.name] = typeof p.default === 'string' ? tr(p.default) : p.default; });
     this.graph.nodes.push(node);
     this.sel = new Set([node.id]); this.selEdge = null;
     this.commit(); this.renderAll(); this.renderInspector();
@@ -278,7 +279,8 @@ export class NodeEditor {
 
   paramRow(node, p) {
     const params = node.params || (node.params = {});
-    const val = params[p.name] ?? p.default;
+    let val = params[p.name] ?? p.default;
+    if (p.name === 'label') val = tr(val);
     const stop = (el) => { el.addEventListener('pointerdown', (e) => e.stopPropagation()); return el; };
     let control;
     if (p.kind === 'select') {
@@ -469,7 +471,8 @@ export class NodeEditor {
     const nameInput = h('input', { class: 'input', value: node.name || '', placeholder: this.byType[node.type].title, maxLength: 40 });
     nameInput.oninput = () => { node.name = nameInput.value.trim() || undefined; if (!node.name) delete node.name; $('.ttl', this.nodeEls.get(node.id)).textContent = this.title(node); this.commit(false); };
     const params = d.params.map((p) => {
-      const val = node.params?.[p.name] ?? p.default; let control;
+      let val = node.params?.[p.name] ?? p.default, control;
+      if (p.name === 'label') val = tr(val);                       // типові назви нод — мовою інтерфейсу
       if (p.kind === 'select') control = select(p.options, val, (v) => this.setParam(node, p.name, v, false));
       else if (p.kind === 'bool') { const i = h('input', { type: 'checkbox', checked: !!val }); i.onchange = () => this.setParam(node, p.name, i.checked, false); control = h('label', { class: 'switch' }, i, h('i')); }
       else if (p.kind === 'textarea') { control = h('textarea', { class: 'textarea', rows: 3 }); control.value = val ?? ''; control.oninput = () => this.setParam(node, p.name, control.value, false); }

@@ -1,4 +1,5 @@
 // lab.js — спільні компоненти «лабораторії»: 4 зображення, сітка чанків (пульсація), стегоаналіз, статистика, графік, термінал
+import { LOCALE, t as tr } from './i18n.js';
 import { h, $, $$, api, store, select, toast, fmtInt, fmtNum, fmtBytes, b64ToBuf, hexToRgb, debounce, authUrl, uiScale } from './core.js';
 
 // ===================================================================== градієнти
@@ -69,7 +70,7 @@ export class Terminal {
   add(level, msg, src = 'ui', t) {
     const stick = this.body.scrollHeight - this.body.scrollTop - this.body.clientHeight < 40;
     this.body.append(h('div', { class: `ln ${level === 'warn' || level === 'error' ? level : ''}` },
-      h('span', { class: 't' }, t || new Date().toLocaleTimeString('uk-UA', { hour12: false })), h('span', { class: 's' }, `[${src}]`), h('span', {}, msg)));
+      h('span', { class: 't' }, t || new Date().toLocaleTimeString(LOCALE, { hour12: false })), h('span', { class: 's' }, `[${src}]`), h('span', {}, msg)));
     while (this.body.childElementCount > 700) this.body.firstChild.remove();
     if (stick) this.body.scrollTop = this.body.scrollHeight;
   }
@@ -445,7 +446,7 @@ export class Lab {
     const U = uiScale();
     ctx.font = `${11 * U}px system-ui, sans-serif`;
     const a = this.data.analysis;
-    if (!a?.grid) { ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText('Завантажте фото, щоб побачити розподіл чанків', W / 2, H / 2); this.geo = null; this.chartCap.textContent = ''; return; }
+    if (!a?.grid) { ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText(tr('Завантажте фото, щоб побачити розподіл чанків'), W / 2, H / 2); this.geo = null; this.chartCap.textContent = ''; return; }
     const hist = a.histogram, maxActual = hist.reduce((m, v, i) => (v > 0 ? i : m), 0);
     const range = this.s.chartRange === 'full' ? a.max_possible : Math.min(a.max_possible, Math.max(maxActual + 1, 6));
     const pad = { l: 66 * U, r: 16 * U, t: 14 * U, b: 40 * U }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b, n = Math.min(260, Math.max(60, Math.floor(pw / 3)));
@@ -458,8 +459,8 @@ export class Lab {
     for (let t = 0; t <= 4; t++) { const v = (yMax / 4) * t, y = Math.round(Y(v)) + 0.5; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillText(fmtNum(v, v < 10 ? 1 : 0), pad.l - 8 * U, y); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (let t = 0; t <= 6; t++) ctx.fillText(fmtInt((range / 6) * t), pad.l + (pw / 6) * t, pad.t + ph + 8 * U);
-    ctx.fillText('Рівень забрудненості чанка (шумних каналів у чанку)', pad.l + pw / 2, H - 16 * U);
-    ctx.save(); ctx.translate(12 * U, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle'; ctx.fillText('Чанків на рівень', 0, 0); ctx.restore();
+    ctx.fillText(tr('Рівень забрудненості чанка (шумних каналів у чанку)'), pad.l + pw / 2, H - 16 * U);
+    ctx.save(); ctx.translate(12 * U, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle'; ctx.fillText(tr('Чанків на рівень'), 0, 0); ctx.restore();
     const lut = lutFor(this.s.gradient), normMax = this.s.norm === 'max' ? a.max_possible : Math.max(1, maxActual);
     let fill;
     if (this.s.chartColor === 'height') { fill = ctx.createLinearGradient(0, pad.t + ph, 0, pad.t); for (let s = 0; s <= 8; s++) fill.addColorStop(s / 8, lutColor(lut, Math.round((s / 8) * 255))); }

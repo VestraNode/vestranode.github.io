@@ -113,7 +113,7 @@ export function createAssistant({ helpIds = new Set(), openHelp = null } = {}) {
     if (EXTERNAL.test(href)) return h('a', { class: 'as-link', href, target: '_blank', rel: 'noopener noreferrer' }, label);
     return label;
   }
-  const bubble = (role, content) => h('div', { class: `as-msg ${role}` }, ...(role === 'assistant' ? renderAnswer(content, link) : [content]));
+  const bubble = (role, content) => h('div', { class: `as-msg ${role}`, 'data-no-i18n': true }, ...(role === 'assistant' ? renderAnswer(content, link) : [content]));
   const showModel = () => {
     const last = [...history].reverse().find((m) => m.role === 'assistant' && m.model);
     modelLine.textContent = last ? `Модель: ${modelName(last.model)}` : 'Модель підбирається автоматично (безкоштовні моделі OpenRouter)';

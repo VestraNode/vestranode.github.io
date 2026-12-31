@@ -1,6 +1,8 @@
 // reports.js — публічні звіти тестування: список тестів, огляд, графіки, таблиці, дані набору та всі прогони.
 // Маршрути: #/  ·  #/<тест>/<розділ>.  Дані — статичні файли в data/ (готує tools/build_reports.py).
 
+import { LOCALE } from '/js/i18n.js';
+
 const app = document.getElementById('app');
 const COLORS = { chunky11: '#7c9cff', schunky: '#c58bff', lsb_seq: '#ff6b6b', lsb_rand: '#ff9f5a', lsb_match: '#ffd166', hugo: '#5fd68a', suniward: '#2ec4b6', hill: '#5ab8ff', mipod: '#ff6bb5' };
 const TABS = [['', 'Огляд'], ['charts', 'Графіки'], ['tables', 'Таблиці'], ['data', 'Дані'], ['runs', 'Усі прогони']];
@@ -22,10 +24,10 @@ function h(tag, attrs = {}, ...kids) {
   el.append(...kids.flat(Infinity).filter((c) => c != null && c !== false).map((c) => (c instanceof Node ? c : document.createTextNode(String(c)))));
   return el;
 }
-const fmtInt = (v) => (v == null || v === '' ? '—' : Number(v).toLocaleString('uk-UA'));
-const fmt = (v, d = 2) => (v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString('uk-UA', { maximumFractionDigits: d ?? 6, minimumFractionDigits: 0 }) : String(v));
-const fixed = (v, d = 2) => (v == null ? '—' : v.toLocaleString('uk-UA', { minimumFractionDigits: d, maximumFractionDigits: d }));
-const dateUk = (s) => new Date(s + 'T12:00:00').toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtInt = (v) => (v == null || v === '' ? '—' : Number(v).toLocaleString(LOCALE));
+const fmt = (v, d = 2) => (v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString(LOCALE, { maximumFractionDigits: d ?? 6, minimumFractionDigits: 0 }) : String(v));
+const fixed = (v, d = 2) => (v == null ? '—' : v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }));
+const dateUk = (s) => new Date(s + 'T12:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 
 async function json(url) {
   if (!cache.has(url)) cache.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error('Не вдалося завантажити дані.'); return r.json(); }));

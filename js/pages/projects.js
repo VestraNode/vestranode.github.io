@@ -1,4 +1,5 @@
 // projects.js — менеджер проєктів: власні (редагуються) та заблоковані: експорт, куплений .py, отриманий за посиланням
+import { t } from '../i18n.js';
 import { h, api, toast, modal, promptDialog, confirmDialog, fmtDate } from '../core.js';
 import { triggerDownload } from '../parts.js';
 import { go } from '../main.js';
@@ -43,7 +44,7 @@ export default {
     root.append(page);
 
     async function create() {
-      const name = await promptDialog('Новий проєкт', 'Новий проєкт', 'Назва проєкту', 'Створити');
+      const name = await promptDialog('Новий проєкт', t('Новий проєкт'), 'Назва проєкту', 'Створити');
       if (name === null) return;
       const r = await api('/api/projects', { method: 'POST', json: { name } });
       go('/project/' + r.id);
@@ -98,7 +99,7 @@ export default {
       return h('div', { class: `project-card ${k.cls}${locked ? ' locked' : ''}` },
         locked && h('span', { class: 'lock-mark' }, p.kind === 'bought' ? '🐍' : p.kind === 'received' ? '📥' : '🔒'),
         h('div', { class: 'project-top' }, h('div', { class: 'vnp-badge', html: locked ? LOCK_ICON : VNP_ICON }),
-          h('div', {}, h('div', { class: 'project-name' }, p.name), locked && h('span', { class: 'kind-tag', title: k.hint }, k.label))),
+          h('div', {}, h('div', { class: 'project-name', 'data-no-i18n': true }, p.name), locked && h('span', { class: 'kind-tag', title: k.hint }, k.label))),
         h('div', { class: 'project-meta' },
           p.author && h('span', {}, 'Автор: ', h('b', {}, p.author.name)),
           h('span', {}, 'Створено: ', fmtDate(p.created_at)), !locked && h('span', {}, 'Змінено: ', fmtDate(p.updated_at)), h('span', {}, `Нод: ${p.restricted ? '🔒 приховано' : p.nodes}`)),

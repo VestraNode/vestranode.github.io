@@ -1,0 +1,77 @@
+<template data-page="yak-prihovati-tekst-u-foto" data-title="Text online in einem Foto verstecken: Schritt für Schritt — VestraNode" data-desc="Anleitung: Foto hochladen, Text eingeben, Stego-Version wählen, Vorschau ansehen und Ergebnis herunterladen. Funktioniert online, ohne Installation.">
+<h1>Text online in einem Foto verstecken</h1>
+<p class="lead">Eine Nachricht lässt sich in wenigen Minuten in einem Bild verstecken. So geht es in VestraNode.</p>
+<h2>Schritte</h2>
+<p>1. Öffnen Sie den Bereich „Stego“ und melden Sie sich an (E-Mail, Google oder Discord).</p>
+<p>2. Wählen Sie die Kodierer-Version. ChunkyV1.1 ist am genauesten für Fotos ohne Neukompression, ChunkyV2QIM für Fotos, die über Telegram gehen, BasicV1–V4 sind einfache Lernversionen.</p>
+<p>3. Laden Sie ein Foto hoch und geben Sie den Text ein oder laden Sie eine .txt-Datei. Geben Sie bei Bedarf einen Schlüssel an: Ohne ihn lassen sich die Daten nicht dekodieren.</p>
+<p>4. Klicken Sie auf „Vorschau“: Der Dienst kodiert den Text und zeigt die Karte der genutzten Chunks und die Änderungsstatistik.</p>
+<p>5. Der „Selbsttest“ dekodiert das Ergebnis und vergleicht es mit Ihrem Text. Danach laden Sie das fertige Foto herunter.</p>
+<h2>Was wählen</h2>
+<p>Am besten eignen sich Naturaufnahmen mit Laub, Stoff oder Stadtmotive: In feinen Details sind Änderungen unsichtbar. Einfarbiger Himmel oder glatte Flächen zeigen das Rauschen der versteckten Daten.</p>
+<p>Der Text wird vor dem Verstecken komprimiert (zlib, bz2 oder lzma), längere Nachrichten brauchen daher weniger Platz.</p>
+<h2>Nachricht lesen</h2>
+<p>Schalten Sie auf „Dekodieren“, laden Sie das Foto mit den versteckten Daten hoch und geben Sie denselben Schlüssel und dieselbe Version an. Der Text erscheint rechts und kann als Datei gespeichert werden.</p>
+<p><a class="cta" href="/#/stego">In VestraNode ausprobieren →</a></p>
+<aside><h2>Lesen Sie auch</h2><ul><li><a href="/stego-v-telegram/">Text so im Foto verstecken, dass er Telegram übersteht</a></li><li><a href="/steganaliz-foto/">Steganalyse von Fotos: versteckte Daten finden</a></li></ul></aside>
+</template>
+<template data-page="stego-v-telegram" data-title="Text so im Foto verstecken, dass er Telegram übersteht — VestraNode" data-desc="Telegram kodiert Fotos neu als JPEG und zerstört Daten in den niedrigsten Bits. Wie ChunkyV2QIM Text in DCT-Koeffizienten versteckt und prüft, dass er ankommt.">
+<h1>Steganografie in Telegram: Text im Foto verstecken, sodass er übersteht</h1>
+<p class="lead">Gewöhnliches Verstecken in den niedrigsten Pixelbits (LSB) übersteht das Senden „als Foto“ nicht: Telegram verkleinert das Bild und kodiert es als JPEG neu. Es gibt eine Methode, die das aushält.</p>
+<h2>Was Telegram mit Fotos macht</h2>
+<p>Wenn Sie ein Bild als Foto senden, verkleinert die App die längere Seite auf etwa 1280 Pixel und komprimiert es verlustbehaftet als JPEG. Die niedrigsten Pixelbits werden dabei durcheinandergewürfelt, mit LSB versteckte Daten verschwinden.</p>
+<p>Als Datei gesendet lässt Telegram das Bild unverändert, doch das wird selten getan: Ein Foto im Chat wirkt natürlicher.</p>
+<h2>Daten in JPEG-Koeffizienten</h2>
+<p>JPEG teilt die Helligkeit in 8×8-Blöcke und speichert jeden als 64 Koeffizienten der diskreten Kosinustransformation (DCT). Die Kompression rundet sie mit bekannter Schrittweite, die mittleren Koeffizienten ändern sich aber relativ wenig.</p>
+<p>ChunkyV2QIM in VestraNode kodiert Bits mit QIM (Quantization Index Modulation): Ein Koeffizient wird auf eines von zwei Gittern gezogen, deren Schritt größer als der JPEG-Schritt ist. Nach erneuter Kompression wird das Bit korrekt gelesen, weil sich der Wert um weniger als ein Viertel des Schritts verschoben hat.</p>
+<h2>Prüfung vor dem Senden</h2>
+<p>Der Kodierer speichert das Ergebnis als JPEG, kodiert es mit einem Telegram-Modell neu (Qualität 80, 70 und 60) und dekodiert den Text. Schlägt ein Schritt fehl, schreibt er die Daten stärker. Hilft das nicht, erhalten Sie eine Fehlermeldung mit Tipps zu genau diesem Foto: Text kürzen, ein Foto mit Struktur oder normaler Belichtung wählen.</p>
+<p>Zur Zuverlässigkeit kommt eine Reed-Solomon-Fehlerkorrektur hinzu, und die Bits werden nach dem Schlüssel gemischt.</p>
+<h2>Einschränkungen</h2>
+<p>Die Kapazität ist klein: Bei 1280×800 sind es je nach Zuverlässigkeit etwa 2 bis 10 KB. Die Fotogröße muss beim Dekodieren unverändert sein, und Telegram veröffentlicht seinen Kompressionsalgorithmus nicht. Testen Sie vor wichtigen Sendungen selbst: Schicken Sie sich das Foto und dekodieren Sie es.</p>
+<p><a class="cta" href="/#/stego">In VestraNode ausprobieren →</a></p>
+<aside><h2>Lesen Sie auch</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">Text online in einem Foto verstecken: Schritt für Schritt</a></li><li><a href="/scho-take-steganografiya/">Was ist Steganografie: LSB, DCT und Chunks einfach erklärt</a></li></ul></aside>
+</template>
+<template data-page="scho-take-steganografiya" data-title="Was ist Steganografie: LSB, DCT und Chunks einfach erklärt — VestraNode" data-desc="Steganografie verbirgt, dass es überhaupt eine Nachricht gibt. Wir erklären LSB, Anpassung an das Rauschen, Chunks und DCT in JPEG und den Unterschied zur Verschlüsselung.">
+<h1>Was ist Steganografie und wie funktioniert sie</h1>
+<p class="lead">Verschlüsselung verbirgt den Inhalt einer Nachricht, Steganografie die Tatsache, dass es sie gibt. Meist nutzt man dafür gewöhnliche Fotos.</p>
+<h2>LSB: die niedrigsten Pixelbits</h2>
+<p>Die Farbe eines Pixels besteht aus drei Zahlen von 0 bis 255. Das niedrigste Bit zu ändern verschiebt den Wert um 1, was das Auge nicht bemerkt. So kann jedes Kanal-Bit ein Bit versteckter Daten tragen.</p>
+<p>Der Nachteil von einfachem LSB: Jede Neukodierung als JPEG zerstört diese Bits, und statistische Tests (Steganalyse) finden gleichmäßige Änderungen leicht.</p>
+<h2>Chunks und Rauschen</h2>
+<p>Ein Foto wird in Quadrate (Chunks) geteilt und bewertet, wie „verrauscht“ jedes ist. In verrauschten Bereichen (Laub, Struktur) sind Änderungen unsichtbar, in glatten (Himmel) sofort sichtbar. SChunky und ChunkyV1.1 füllen die Chunks vom verrauschtesten zum ruhigsten, und ChunkyV1.1 ändert jeden Wert höchstens um 1 in Richtung weniger Rauschen (LSB Matching).</p>
+<h2>DCT: JPEG überstehen</h2>
+<p>JPEG speichert keine Pixel, sondern Koeffizienten der diskreten Kosinustransformation von 8×8-Blöcken. Versteckt man Bits mit Reserve darin (QIM-Verfahren), überstehen die Daten die Neukompression, auch in Messengern.</p>
+<h2>Steganografie oder Verschlüsselung</h2>
+<p>Am besten kombiniert man beides: zuerst den Text verschlüsseln (VestraNode hat dafür einen Node-Editor mit Chiffren), dann das Ergebnis im Foto verstecken. Selbst wer die Daten findet, kann sie ohne Schlüssel nicht lesen.</p>
+<p><a class="cta" href="/#/stego">In VestraNode ausprobieren →</a></p>
+<aside><h2>Lesen Sie auch</h2><ul><li><a href="/stego-v-telegram/">Text so im Foto verstecken, dass er Telegram übersteht</a></li><li><a href="/steganaliz-foto/">Steganalyse von Fotos: versteckte Daten finden</a></li></ul></aside>
+</template>
+<template data-page="steganaliz-foto" data-title="Steganalyse von Fotos: versteckte Daten finden — VestraNode" data-desc="Rauschkarten, Abweichung von Nachbarn, niedrigstes Bit, Chi-Quadrat: wie Steganalyse versteckte Daten erkennt und wie man das online in VestraNode prüft.">
+<h1>Steganalyse: versteckte Daten in Fotos erkennen</h1>
+<p class="lead">Steganalyse ist eine Reihe statistischer Prüfungen, die zeigen, ob ein Bild so aussieht, als enthalte es versteckte Daten.</p>
+<h2>Welche Ansichten VestraNode bietet</h2>
+<p>Abweichung von Nachbarn: Die Farbe jedes Pixels wird mit einer Vorhersage aus den Nachbarn verglichen, große Abweichungen gelten als Rauschen.</p>
+<p>Niedrigstes Bit (LSB): zeigt die Ebene der niedrigsten Bits; in „sauberen“ Fotos sieht sie wie natürliches Rauschen aus, nach dem Schreiben von Daten wird sie zu gleichmäßig.</p>
+<p>LSB-Entropie, Chi-Quadrat und Residuum: Prüfungen, die nach statistischen Spuren suchen.</p>
+<h2>So benutzen Sie es</h2>
+<p>Öffnen Sie den Bereich „Steganalyse“, laden Sie ein Foto hoch und wählen Sie Ansicht und Farbverlauf. Die Statistik zeigt die Zahl verrauschter Kanäle, den Verschmutzungsindex und die Verteilung der Chunks nach Rauschpegel.</p>
+<p>Um zu sehen, was die Kodierung geändert hat, vergleichen Sie im Bereich „Stego“ das Foto vorher und nachher: Das vierte Feld zeigt die Steganalyse des Ergebnisses.</p>
+<h2>Was das praktisch bedeutet</h2>
+<p>Kein Test beweist, dass keine Daten vorhanden sind, aber ein starker Anstieg des „Rauschens“ nach der Kodierung ist ein Grund, Version oder Foto zu wechseln. Deshalb ändert ChunkyV1.1 in VestraNode Werte nur um ±1 in Richtung weniger Rauschen.</p>
+<p><a class="cta" href="/#/stego">In VestraNode ausprobieren →</a></p>
+<aside><h2>Lesen Sie auch</h2><ul><li><a href="/scho-take-steganografiya/">Was ist Steganografie: LSB, DCT und Chunks einfach erklärt</a></li><li><a href="/yak-prihovati-tekst-u-foto/">Text online in einem Foto verstecken: Schritt für Schritt</a></li></ul></aside>
+</template>
+<template data-page="redaktor-nod-shifruvalniki" data-title="Visueller Node-Editor für Chiffren mit Python-Export — VestraNode" data-desc="Bauen Sie Chiffren und Stego-Pipelines aus Nodes: Base64, Caesar, Vigenère, XOR, Bedingungen. Dekodierprüfung und Export als eigenständige Python-Datei.">
+<h1>Node-Editor: Chiffren und Stego-Pipelines ohne Code</h1>
+<p class="lead">Mit VestraNode setzen Sie eine eigene Chiffre aus fertigen Nodes zusammen, verstecken das Ergebnis im Foto und erhalten mit einem Klick eine Python-Bibliothek mit allem darin.</p>
+<h2>Was Nodes können</h2>
+<p>Import von Text, Schlüssel, Zahl, Schalter und Foto; Umwandlungen zwischen Text, Bits und Zahlen; über 18 Chiffren (Base64/32/85, Caesar, Vigenère, XOR, Atbasch, ROT, Morse, SHA-256-Stromchiffre); Arithmetik, Logik und Bedingungen.</p>
+<p>Ports sind nach Typ gefärbt, unpassende Verbindungen und Schleifen lässt der Editor nicht zu.</p>
+<h2>Dekodierprüfung</h2>
+<p>Die Schaltfläche „Dekodierung“ prüft, ob das Projekt die Ausgangsdaten zurückgeben kann: Sie zeigt Nodes ohne Umkehroperation auf dem Weg zu „Stego“ (z. B. einen Hash) und schickt Beispielwerte hin und zurück. Solche Nodes dürfen nur auf Nebenzweigen stehen, etwa für einen Schlüssel.</p>
+<h2>Export nach Python</h2>
+<p>Ein fertiges Projekt wird als eigenständige .py-Datei exportiert: Bibliothek und Kommandozeile, benötigt nur numpy und Pillow. Bis zwanzig Nodes kostet der Export 1 Telegram-Stern.</p>
+<p><a class="cta" href="/#/stego">In VestraNode ausprobieren →</a></p>
+<aside><h2>Lesen Sie auch</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">Text online in einem Foto verstecken: Schritt für Schritt</a></li><li><a href="/stego-v-telegram/">Text so im Foto verstecken, dass er Telegram übersteht</a></li></ul></aside>
+</template>

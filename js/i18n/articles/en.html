@@ -1,0 +1,77 @@
+<template data-page="yak-prihovati-tekst-u-foto" data-title="How to hide text in a photo online: step by step — VestraNode" data-desc="Step-by-step guide: upload a photo, enter the text, choose a stego version, preview and download the result. Works online, nothing to install.">
+<h1>How to hide text in a photo online</h1>
+<p class="lead">You can hide a message in an image in a few minutes. Here is how to do it in VestraNode.</p>
+<h2>Steps</h2>
+<p>1. Open the “Stego” section and sign in (email, Google or Discord).</p>
+<p>2. Choose the encoder version. ChunkyV1.1 is the most accurate for photos kept without recompression, ChunkyV2QIM is for photos that go through Telegram, BasicV1–V4 are simple versions for learning.</p>
+<p>3. Upload a photo and type the text or load a .txt file. Add a key if you need one: without it the data cannot be decoded.</p>
+<p>4. Press “Preview”: the service encodes the text and shows a map of the used chunks and statistics of the changes to the photo.</p>
+<p>5. “Auto-check” decodes the result and compares it with your text. Then download the finished photo.</p>
+<h2>What to choose</h2>
+<p>Nature shots with leaves, fabric or city scenes work best: changes are invisible in fine detail. A plain sky or a flat fill shows the noise from hidden data.</p>
+<p>The text is compressed before hiding (zlib, bz2 or lzma), so longer messages take less space.</p>
+<h2>How to read a message</h2>
+<p>Switch to “Decode”, upload the photo with hidden data and enter the same key and encoder version. The text appears on the right and can be downloaded as a file.</p>
+<p><a class="cta" href="/#/stego">Try it in VestraNode →</a></p>
+<aside><h2>Read also</h2><ul><li><a href="/stego-v-telegram/">How to hide text in a photo so that it survives Telegram</a></li><li><a href="/steganaliz-foto/">Photo steganalysis: how to find hidden data</a></li></ul></aside>
+</template>
+<template data-page="stego-v-telegram" data-title="How to hide text in a photo so that it survives Telegram — VestraNode" data-desc="Telegram re-encodes photos to JPEG and destroys data in the lowest bits. How ChunkyV2QIM hides text in DCT coefficients and checks that it will reach the recipient.">
+<h1>Steganography in Telegram: how to hide text in a photo so that it survives</h1>
+<p class="lead">Ordinary hiding in the lowest bits of pixels (LSB) does not survive sending “as a photo”: Telegram shrinks the picture and re-encodes it to JPEG. There is a way that withstands this.</p>
+<h2>What Telegram does to a photo</h2>
+<p>When you send a picture as a photo, the client shrinks the longer side to about 1280 pixels and compresses the image to JPEG with losses. The lowest bits of the pixels get scrambled, so data hidden with LSB disappears.</p>
+<p>If you send the picture as a file, Telegram leaves it untouched, but people rarely do that: a photo in a chat looks more natural.</p>
+<h2>Data in JPEG coefficients</h2>
+<p>JPEG splits brightness into 8×8 blocks and stores each block as 64 coefficients of the discrete cosine transform (DCT). Compression rounds them with a known step, but the middle coefficients change relatively little.</p>
+<p>The ChunkyV2QIM version in VestraNode encodes bits with QIM (Quantization Index Modulation): a coefficient is pulled to one of two lattices whose step is larger than the JPEG step. After recompression the bit is read correctly because the value moved by less than a quarter of the step.</p>
+<h2>Checking before sending</h2>
+<p>The encoder saves the result as JPEG, re-encodes it with a model of Telegram (quality 80, 70 and 60) and decodes the text. If any step fails, it writes the data more strongly. If that does not help, you get an error with advice for this particular photo: shorten the text or pick a photo with texture or normal exposure.</p>
+<p>For reliability Reed–Solomon error correction is added and the bits are shuffled by the key.</p>
+<h2>Limitations</h2>
+<p>Capacity is small: for a 1280×800 photo it is roughly 2 to 10 KB depending on reliability. The photo size must stay the same for decoding, and Telegram does not publish its compression algorithm, so before an important message test it yourself: send the photo to yourself and decode it.</p>
+<p><a class="cta" href="/#/stego">Try it in VestraNode →</a></p>
+<aside><h2>Read also</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">How to hide text in a photo online: step by step</a></li><li><a href="/scho-take-steganografiya/">What is steganography: LSB, DCT and chunks in simple words</a></li></ul></aside>
+</template>
+<template data-page="scho-take-steganografiya" data-title="What is steganography: LSB, DCT and chunks in simple words — VestraNode" data-desc="Steganography hides the very fact of a message. We explain LSB, adapting to noise, chunks and DCT in JPEG, and how all this differs from encryption.">
+<h1>What is steganography and how it works</h1>
+<p class="lead">Encryption hides the content of a message, steganography hides the fact that a message exists. Ordinary photos are used for this most often.</p>
+<h2>LSB: the lowest bits of pixels</h2>
+<p>The colour of a pixel is three numbers from 0 to 255. Changing the lowest bit shifts a value by 1, and the human eye does not notice. So the lowest bit of each channel can hold one bit of hidden data.</p>
+<p>The drawback of plain LSB: any re-encoding to JPEG destroys these bits, and statistical tests (steganalysis) easily find evenly spread changes.</p>
+<h2>Chunks and noise</h2>
+<p>A photo is divided into squares (chunks) and each one is rated for how “noisy” it is. In noisy places (leaves, texture) changes are invisible, in smooth ones (sky) they show at once. SChunky and ChunkyV1.1 fill chunks from the noisiest to the quietest, and ChunkyV1.1 changes each value by at most 1 towards less noise (LSB matching).</p>
+<h2>DCT: surviving JPEG</h2>
+<p>JPEG stores not pixels but coefficients of the discrete cosine transform of 8×8 blocks. If bits are hidden in those with a safety margin (the QIM method), the data survives recompression, including in messengers.</p>
+<h2>Steganography or encryption</h2>
+<p>It is best to combine them: first encrypt the text (VestraNode has a node editor with ciphers for this), then hide the result in a photo. Then even someone who finds the data cannot read it without the key.</p>
+<p><a class="cta" href="/#/stego">Try it in VestraNode →</a></p>
+<aside><h2>Read also</h2><ul><li><a href="/stego-v-telegram/">How to hide text in a photo so that it survives Telegram</a></li><li><a href="/steganaliz-foto/">Photo steganalysis: how to find hidden data</a></li></ul></aside>
+</template>
+<template data-page="steganaliz-foto" data-title="Photo steganalysis: how to find hidden data — VestraNode" data-desc="Noise maps, deviation from neighbours, lowest bit, chi-square: how steganalysis detects hidden data in an image and how to check it online in VestraNode.">
+<h1>Steganalysis: how to detect hidden data in a photo</h1>
+<p class="lead">Steganalysis is a set of statistical checks that show whether an image looks like one carrying hidden data.</p>
+<h2>Which views VestraNode offers</h2>
+<p>Deviation from neighbours: the colour of each pixel is compared with a prediction from its neighbours, and large deviations count as noise.</p>
+<p>Lowest bit (LSB): shows the plane of the lowest bits separately; in “clean” photos it looks like natural noise, and after data is written it becomes too uniform.</p>
+<p>LSB entropy, chi-square and residual: checks that look for statistical traces of writing.</p>
+<h2>How to use it</h2>
+<p>Open the “Steganalysis” section, upload a photo and choose a view and a colour gradient. The statistics show the number of noisy channels, the pollution index and the distribution of chunks by noise level.</p>
+<p>To see what encoding changed, compare the photo before and after in “Stego”: the fourth panel shows the steganalysis of the result.</p>
+<h2>What it means in practice</h2>
+<p>No test proves that there is no data, but a sharp rise in “noise” after encoding is a reason to change the version or the photo. That is why ChunkyV1.1 in VestraNode changes values only by ±1 towards less noise.</p>
+<p><a class="cta" href="/#/stego">Try it in VestraNode →</a></p>
+<aside><h2>Read also</h2><ul><li><a href="/scho-take-steganografiya/">What is steganography: LSB, DCT and chunks in simple words</a></li><li><a href="/yak-prihovati-tekst-u-foto/">How to hide text in a photo online: step by step</a></li></ul></aside>
+</template>
+<template data-page="redaktor-nod-shifruvalniki" data-title="Visual node editor for ciphers with Python export — VestraNode" data-desc="Build ciphers and stego pipelines from nodes: Base64, Caesar, Vigenère, XOR, conditions. Decoding check and export of the project into a standalone Python file.">
+<h1>Node editor: ciphers and stego pipelines without code</h1>
+<p class="lead">VestraNode lets you assemble your own cipher from ready-made nodes, hide the result in a photo and get a Python library with everything built in with one click.</p>
+<h2>What nodes can do</h2>
+<p>Import of text, key, number, boolean switch and photo; conversions between text, bits and numbers; more than 18 ciphers (Base64/32/85, Caesar, Vigenère, XOR, Atbash, ROT, Morse, SHA-256 stream cipher); arithmetic, logic and conditions.</p>
+<p>Ports are coloured by type, and the editor does not allow incompatible connections or cycles.</p>
+<h2>Decoding check</h2>
+<p>The “Decoding” button checks whether the project can return the original data: it shows nodes without a reverse operation on the way to “Stego” (for example, a hash) and runs sample values there and back. Such nodes can only be placed on side branches, say for a key.</p>
+<h2>Export to Python</h2>
+<p>A finished project is exported into a standalone .py file: a library and a command line that need only numpy and Pillow. For up to twenty nodes the export costs 1 Telegram star.</p>
+<p><a class="cta" href="/#/stego">Try it in VestraNode →</a></p>
+<aside><h2>Read also</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">How to hide text in a photo online: step by step</a></li><li><a href="/stego-v-telegram/">How to hide text in a photo so that it survives Telegram</a></li></ul></aside>
+</template>

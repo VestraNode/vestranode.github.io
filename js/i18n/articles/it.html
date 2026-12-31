@@ -1,0 +1,77 @@
+<template data-page="yak-prihovati-tekst-u-foto" data-title="Come nascondere un testo in una foto online: passo per passo — VestraNode" data-desc="Guida passo per passo: carica una foto, inserisci il testo, scegli la versione stego, guarda l’anteprima e scarica il risultato. Online, senza installare nulla.">
+<h1>Come nascondere un testo in una foto online</h1>
+<p class="lead">Bastano pochi minuti per nascondere un messaggio in un’immagine. Ecco come fare in VestraNode.</p>
+<h2>Passaggi</h2>
+<p>1. Apri la sezione «Stego» e accedi (e-mail, Google o Discord).</p>
+<p>2. Scegli la versione del codificatore. ChunkyV1.1 è la più precisa per foto non ricompresse, ChunkyV2QIM se la foto passerà da Telegram, BasicV1–V4 sono versioni semplici per imparare.</p>
+<p>3. Carica una foto e scrivi il testo o carica un file .txt. Se serve, indica una chiave: senza non si potranno decodificare i dati.</p>
+<p>4. Premi «Anteprima»: il servizio codifica il testo e mostra la mappa dei chunk usati e le statistiche delle modifiche.</p>
+<p>5. La «Verifica automatica» decodifica il risultato e lo confronta con il tuo testo. Poi scarica la foto.</p>
+<h2>Cosa scegliere</h2>
+<p>Vanno meglio le foto di natura con foglie, tessuti o scorci di città: nei dettagli fini le modifiche non si vedono. Un cielo uniforme o una campitura mostrano il rumore dei dati nascosti.</p>
+<p>Il testo viene compresso prima di essere nascosto (zlib, bz2 o lzma), quindi i messaggi lunghi occupano meno spazio.</p>
+<h2>Come leggere un messaggio</h2>
+<p>Passa a «Decodifica», carica la foto con i dati nascosti e indica la stessa chiave e la stessa versione. Il testo compare a destra e si può scaricare come file.</p>
+<p><a class="cta" href="/#/stego">Prova in VestraNode →</a></p>
+<aside><h2>Leggi anche</h2><ul><li><a href="/stego-v-telegram/">Come nascondere un testo in una foto perché sopravviva a Telegram</a></li><li><a href="/steganaliz-foto/">Steganalisi delle foto: come trovare dati nascosti</a></li></ul></aside>
+</template>
+<template data-page="stego-v-telegram" data-title="Come nascondere un testo in una foto perché sopravviva a Telegram — VestraNode" data-desc="Telegram ricodifica le foto in JPEG e distrugge i dati nei bit meno significativi. Come ChunkyV2QIM nasconde il testo nei coefficienti DCT e verifica che arrivi.">
+<h1>Steganografia in Telegram: nascondere un testo che sopravvive</h1>
+<p class="lead">Il normale occultamento nei bit meno significativi (LSB) non sopravvive all’invio «come foto»: Telegram riduce l’immagine e la ricodifica in JPEG. C’è un modo che resiste.</p>
+<h2>Cosa fa Telegram con le foto</h2>
+<p>Quando invii un’immagine come foto, l’app riduce il lato maggiore a circa 1280 pixel e la comprime in JPEG con perdita. I bit bassi vengono rimescolati e i dati nascosti con LSB spariscono.</p>
+<p>Inviata come file, Telegram non la tocca, ma lo si fa di rado: in chat una foto appare più naturale.</p>
+<h2>Dati nei coefficienti JPEG</h2>
+<p>JPEG divide la luminosità in blocchi 8×8 e salva ciascuno come 64 coefficienti della trasformata discreta del coseno (DCT). La compressione li arrotonda con un passo noto, ma i coefficienti medi cambiano relativamente poco.</p>
+<p>La versione ChunkyV2QIM di VestraNode codifica i bit con il QIM (Quantization Index Modulation): il coefficiente viene portato su uno di due reticoli con passo maggiore di quello JPEG. Dopo la ricompressione il bit si legge correttamente perché il valore si è spostato di meno di un quarto di passo.</p>
+<h2>Controllo prima dell’invio</h2>
+<p>Il codificatore salva il risultato in JPEG, lo ricodifica con un modello di Telegram (qualità 80, 70 e 60) e decodifica il testo. Se un passaggio fallisce, rafforza la scrittura. Se non basta, ricevi un errore con consigli per quella foto: accorciare il testo o scegliere una foto con texture o ben esposta.</p>
+<p>Per affidabilità si aggiunge la correzione d’errore Reed-Solomon e i bit vengono mescolati in base alla chiave.</p>
+<h2>Limiti</h2>
+<p>La capacità è ridotta: per una foto 1280×800 circa da 2 a 10 KB secondo l’affidabilità. In decodifica la dimensione della foto deve restare invariata e Telegram non pubblica il suo algoritmo: prima di un invio importante fai una prova inviando la foto a te stesso e decodificandola.</p>
+<p><a class="cta" href="/#/stego">Prova in VestraNode →</a></p>
+<aside><h2>Leggi anche</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">Come nascondere un testo in una foto online: passo per passo</a></li><li><a href="/scho-take-steganografiya/">Cos’è la steganografia: LSB, DCT e chunk in parole semplici</a></li></ul></aside>
+</template>
+<template data-page="scho-take-steganografiya" data-title="Cos’è la steganografia: LSB, DCT e chunk in parole semplici — VestraNode" data-desc="La steganografia nasconde il fatto stesso che esista un messaggio. Spieghiamo LSB, adattamento al rumore, chunk e DCT del JPEG, e la differenza dalla cifratura.">
+<h1>Cos’è la steganografia e come funziona</h1>
+<p class="lead">La cifratura nasconde il contenuto di un messaggio, la steganografia nasconde che il messaggio esista. Di solito si usano foto comuni.</p>
+<h2>LSB: i bit meno significativi</h2>
+<p>Il colore di un pixel è dato da tre numeri da 0 a 255. Cambiare il bit più basso sposta il valore di 1 e l’occhio non se ne accorge. Il bit basso di ogni canale può quindi contenere un bit di dati nascosti.</p>
+<p>Il difetto dell’LSB semplice: ogni ricodifica in JPEG distrugge questi bit e i test statistici (steganalisi) trovano facilmente modifiche uniformi.</p>
+<h2>Chunk e rumore</h2>
+<p>La foto si divide in quadrati (chunk) e si valuta quanto ciascuno sia «rumoroso». Nelle zone rumorose (foglie, texture) le modifiche non si vedono, in quelle lisce (cielo) si notano subito. SChunky e ChunkyV1.1 riempiono i chunk dal più rumoroso al più calmo, e ChunkyV1.1 cambia ogni valore al massimo di 1 verso meno rumore (LSB matching).</p>
+<h2>DCT: resistere al JPEG</h2>
+<p>Il JPEG non salva pixel ma i coefficienti della trasformata discreta del coseno di blocchi 8×8. Nascondendo lì i bit con un margine (metodo QIM), i dati sopravvivono alla ricompressione, anche nei messenger.</p>
+<h2>Steganografia o cifratura</h2>
+<p>Meglio combinarle: prima cifrare il testo (VestraNode ha per questo un editor a nodi con cifrari), poi nascondere il risultato in una foto. Così chi trova i dati non può leggerli senza chiave.</p>
+<p><a class="cta" href="/#/stego">Prova in VestraNode →</a></p>
+<aside><h2>Leggi anche</h2><ul><li><a href="/stego-v-telegram/">Come nascondere un testo in una foto perché sopravviva a Telegram</a></li><li><a href="/steganaliz-foto/">Steganalisi delle foto: come trovare dati nascosti</a></li></ul></aside>
+</template>
+<template data-page="steganaliz-foto" data-title="Steganalisi delle foto: come trovare dati nascosti — VestraNode" data-desc="Mappe del rumore, scostamento dai vicini, bit meno significativo, chi-quadro: come la steganalisi rileva dati nascosti e come verificarlo in VestraNode.">
+<h1>Steganalisi: come rilevare dati nascosti in una foto</h1>
+<p class="lead">La steganalisi è un insieme di controlli statistici che mostrano se un’immagine somiglia a una che contiene dati nascosti.</p>
+<h2>Quali viste offre VestraNode</h2>
+<p>Scostamento dai vicini: il colore di ogni pixel è confrontato con una previsione basata sui vicini; gli scostamenti grandi contano come rumore.</p>
+<p>Bit meno significativo (LSB): mostra a parte il piano dei bit più bassi; nelle foto «pulite» sembra rumore naturale, dopo la scrittura diventa troppo uniforme.</p>
+<p>Entropia LSB, chi-quadro e residuo: controlli che cercano tracce statistiche della scrittura.</p>
+<h2>Come si usa</h2>
+<p>Apri la sezione «Steganalisi», carica una foto e scegli vista e sfumatura. Le statistiche indicano il numero di canali rumorosi, l’indice di inquinamento e la distribuzione dei chunk per livello di rumore.</p>
+<p>Per vedere cosa ha cambiato la codifica, confronta la foto prima e dopo in «Stego»: il quarto riquadro mostra la steganalisi del risultato.</p>
+<h2>Cosa significa in pratica</h2>
+<p>Nessun test dimostra che non ci siano dati, ma un forte aumento del «rumore» dopo la codifica è un motivo per cambiare versione o foto. Per questo ChunkyV1.1 cambia i valori solo di ±1 verso meno rumore.</p>
+<p><a class="cta" href="/#/stego">Prova in VestraNode →</a></p>
+<aside><h2>Leggi anche</h2><ul><li><a href="/scho-take-steganografiya/">Cos’è la steganografia: LSB, DCT e chunk in parole semplici</a></li><li><a href="/yak-prihovati-tekst-u-foto/">Come nascondere un testo in una foto online: passo per passo</a></li></ul></aside>
+</template>
+<template data-page="redaktor-nod-shifruvalniki" data-title="Editor visuale a nodi per cifrari con esportazione in Python — VestraNode" data-desc="Crea cifrari e catene stego con i nodi: Base64, Cesare, Vigenère, XOR, condizioni. Verifica della decodifica ed esportazione in un file Python autonomo.">
+<h1>Editor a nodi: cifrari e catene stego senza codice</h1>
+<p class="lead">VestraNode permette di comporre un cifrario personale con nodi pronti, nascondere il risultato in una foto e ottenere con un clic una libreria Python completa.</p>
+<h2>Cosa fanno i nodi</h2>
+<p>Importazione di testo, chiave, numero, interruttore e foto; conversioni tra testo, bit e numeri; oltre 18 cifrari (Base64/32/85, Cesare, Vigenère, XOR, Atbash, ROT, Morse, cifrario a flusso SHA-256); aritmetica, logica e condizioni.</p>
+<p>Le porte hanno il colore del tipo e l’editor non consente collegamenti incompatibili né cicli.</p>
+<h2>Verifica della decodifica</h2>
+<p>Il pulsante «Decodifica» controlla che il progetto possa restituire i dati originali: indica i nodi senza operazione inversa sul percorso verso «Stego» (per esempio un hash) e fa andata e ritorno su valori di esempio. Questi nodi possono stare solo su rami laterali, per esempio per una chiave.</p>
+<h2>Esportazione in Python</h2>
+<p>Un progetto finito si esporta in un file .py autonomo: libreria e riga di comando che richiedono solo numpy e Pillow. Fino a venti nodi l’esportazione costa 1 stella Telegram.</p>
+<p><a class="cta" href="/#/stego">Prova in VestraNode →</a></p>
+<aside><h2>Leggi anche</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">Come nascondere un testo in una foto online: passo per passo</a></li><li><a href="/stego-v-telegram/">Come nascondere un testo in una foto perché sopravviva a Telegram</a></li></ul></aside>
+</template>

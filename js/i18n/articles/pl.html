@@ -1,0 +1,77 @@
+<template data-page="yak-prihovati-tekst-u-foto" data-title="Jak ukryć tekst w zdjęciu online: krok po kroku — VestraNode" data-desc="Instrukcja krok po kroku: wgraj zdjęcie, wpisz tekst, wybierz wersję stego, sprawdź podgląd i pobierz wynik. Działa online, bez instalowania programów.">
+<h1>Jak ukryć tekst w zdjęciu online</h1>
+<p class="lead">Wiadomość można ukryć w obrazie w kilka minut. Oto kolejność działań w VestraNode.</p>
+<h2>Kroki</h2>
+<p>1. Otwórz sekcję „Stego” i zaloguj się (e-mail, Google lub Discord).</p>
+<p>2. Wybierz wersję kodera. ChunkyV1.1 — najdokładniejsza dla zdjęć przechowywanych bez ponownej kompresji, ChunkyV2QIM — gdy zdjęcie pójdzie przez Telegram, BasicV1–V4 — proste wersje do nauki.</p>
+<p>3. Wgraj zdjęcie i wpisz tekst lub wczytaj plik .txt. W razie potrzeby podaj klucz: bez niego danych nie da się zdekodować.</p>
+<p>4. Naciśnij „Podgląd”: serwis zakoduje tekst, pokaże mapę użytych chunków i statystykę zmian w zdjęciu.</p>
+<p>5. „Autotest” zdekoduje wynik i porówna go z Twoim tekstem. Potem pobierz gotowe zdjęcie.</p>
+<h2>Co wybrać</h2>
+<p>Najlepiej sprawdzają się zdjęcia przyrody z liśćmi, tkaniny lub miasta: w drobnych szczegółach zmiany są niewidoczne. Jednolite niebo lub gładkie tło pokazują szum od ukrytych danych.</p>
+<p>Tekst przed ukryciem jest kompresowany (zlib, bz2 lub lzma), więc dłuższe wiadomości zajmują mniej miejsca.</p>
+<h2>Jak odczytać wiadomość</h2>
+<p>Przełącz na „Dekoduj”, wgraj zdjęcie z ukrytymi danymi, podaj ten sam klucz i tę samą wersję kodera. Tekst pojawi się po prawej i można go pobrać jako plik.</p>
+<p><a class="cta" href="/#/stego">Wypróbuj w VestraNode →</a></p>
+<aside><h2>Przeczytaj też</h2><ul><li><a href="/stego-v-telegram/">Jak ukryć tekst w zdjęciu, aby przetrwał Telegram</a></li><li><a href="/steganaliz-foto/">Steganaliza zdjęć: jak znaleźć ukryte dane</a></li></ul></aside>
+</template>
+<template data-page="stego-v-telegram" data-title="Jak ukryć tekst w zdjęciu, aby przetrwał Telegram — VestraNode" data-desc="Telegram przekodowuje zdjęcia do JPEG i niszczy dane w najmłodszych bitach. Jak ChunkyV2QIM ukrywa tekst we współczynnikach DCT i sprawdza, że dotrze do adresata.">
+<h1>Steganografia w Telegramie: jak ukryć tekst w zdjęciu, aby przetrwał</h1>
+<p class="lead">Zwykłe ukrywanie w najmłodszych bitach pikseli (LSB) nie przeżywa wysłania „jako zdjęcie”: Telegram zmniejsza obraz i przekodowuje go do JPEG. Istnieje sposób, który to wytrzymuje.</p>
+<h2>Co Telegram robi ze zdjęciem</h2>
+<p>Gdy wysyłasz obraz jako zdjęcie, aplikacja zmniejsza dłuższy bok do około 1280 pikseli i kompresuje obraz do JPEG ze stratami. Najmłodsze bity pikseli zostają przy tym pomieszane, więc dane ukryte metodą LSB znikają.</p>
+<p>Jeśli wyślesz obraz jako plik, Telegram go nie rusza, ale robi się tak rzadko: zdjęcie na czacie wygląda bardziej naturalnie.</p>
+<h2>Dane we współczynnikach JPEG</h2>
+<p>JPEG dzieli jasność na bloki 8×8 i zapisuje każdy blok jako 64 współczynniki dyskretnej transformacji cosinusowej (DCT). Kompresja zaokrągla je ze znanym krokiem, ale średnie współczynniki zmieniają się stosunkowo mało.</p>
+<p>Wersja ChunkyV2QIM w VestraNode koduje bity metodą QIM (Quantization Index Modulation): wartość współczynnika jest przyciągana do jednej z dwóch siatek o kroku większym niż krok JPEG. Po ponownej kompresji bit odczytuje się poprawnie, bo wartość przesunęła się o mniej niż ćwierć kroku.</p>
+<h2>Sprawdzenie przed wysłaniem</h2>
+<p>Koder zapisuje wynik jako JPEG i przekodowuje go modelem Telegrama (jakość 80, 70 i 60), po czym dekoduje tekst. Jeśli choć jeden krok nie przejdzie, wzmacnia zapis. Jeśli to nie pomaga, dostajesz błąd z radami dla tego konkretnego zdjęcia: skrócić tekst, wybrać zdjęcie z fakturą lub normalną ekspozycją.</p>
+<p>Dla niezawodności dodawana jest korekcja błędów Reeda–Solomona, a bity są mieszane według klucza.</p>
+<h2>Ograniczenia</h2>
+<p>Pojemność jest niewielka: dla zdjęcia 1280×800 to mniej więcej od 2 do 10 KB zależnie od niezawodności. Rozmiar zdjęcia przy dekodowaniu musi pozostać bez zmian, a Telegram nie publikuje swojego algorytmu kompresji, więc przed ważną wysyłką sprawdź to sam: wyślij zdjęcie do siebie i zdekoduj.</p>
+<p><a class="cta" href="/#/stego">Wypróbuj w VestraNode →</a></p>
+<aside><h2>Przeczytaj też</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">Jak ukryć tekst w zdjęciu online: krok po kroku</a></li><li><a href="/scho-take-steganografiya/">Czym jest steganografia: LSB, DCT i chunki prostymi słowami</a></li></ul></aside>
+</template>
+<template data-page="scho-take-steganografiya" data-title="Czym jest steganografia: LSB, DCT i chunki prostymi słowami — VestraNode" data-desc="Steganografia ukrywa sam fakt istnienia wiadomości. Wyjaśniamy LSB, dopasowanie do szumu, chunki i DCT w JPEG oraz różnicę względem szyfrowania.">
+<h1>Czym jest steganografia i jak działa</h1>
+<p class="lead">Szyfrowanie ukrywa treść wiadomości, steganografia ukrywa sam fakt, że wiadomość istnieje. Najczęściej używa się do tego zwykłych zdjęć.</p>
+<h2>LSB: najmłodsze bity pikseli</h2>
+<p>Kolor piksela to trzy liczby od 0 do 255. Zmiana najmłodszego bitu zmienia wartość o 1, a ludzkie oko tego nie zauważa. W najmłodszym bicie każdego kanału można więc przechować jeden bit ukrytych danych.</p>
+<p>Wada prostego LSB: każde przekodowanie obrazu do JPEG niszczy te bity, a testy statystyczne (steganaliza) łatwo znajdują równomierne zmiany.</p>
+<h2>Chunki i szum</h2>
+<p>Zdjęcie dzieli się na kwadraty (chunki) i ocenia, jak bardzo każdy jest „zaszumiony”. W zaszumionych miejscach (liście, faktura) zmiany są niewidoczne, w gładkich (niebo) widać je od razu. SChunky i ChunkyV1.1 wypełniają chunki od najbardziej zaszumionych do najspokojniejszych, a w ChunkyV1.1 każda wartość zmienia się najwyżej o 1 w stronę mniejszego szumu (LSB matching).</p>
+<h2>DCT: odporność na JPEG</h2>
+<p>JPEG przechowuje nie piksele, lecz współczynniki dyskretnej transformacji cosinusowej bloków 8×8. Jeśli ukryć bity właśnie w nich z zapasem (metoda QIM), dane przetrwają ponowną kompresję, także w komunikatorach.</p>
+<h2>Steganografia czy szyfrowanie</h2>
+<p>Najlepiej je łączyć: najpierw zaszyfrować tekst (w VestraNode służy do tego edytor węzłów z szyframi), potem ukryć wynik w zdjęciu. Wtedy nawet ktoś, kto znajdzie dane, nie odczyta ich bez klucza.</p>
+<p><a class="cta" href="/#/stego">Wypróbuj w VestraNode →</a></p>
+<aside><h2>Przeczytaj też</h2><ul><li><a href="/stego-v-telegram/">Jak ukryć tekst w zdjęciu, aby przetrwał Telegram</a></li><li><a href="/steganaliz-foto/">Steganaliza zdjęć: jak znaleźć ukryte dane</a></li></ul></aside>
+</template>
+<template data-page="steganaliz-foto" data-title="Steganaliza zdjęć: jak znaleźć ukryte dane — VestraNode" data-desc="Mapy szumu, odchylenie od sąsiadów, najmłodszy bit, chi-kwadrat: jak steganaliza wykrywa ukryte dane w obrazie i jak to sprawdzić online w VestraNode.">
+<h1>Steganaliza: jak wykryć ukryte dane w zdjęciu</h1>
+<p class="lead">Steganaliza to zestaw testów statystycznych, które pokazują, czy obraz wygląda jak zawierający ukryte dane.</p>
+<h2>Jakie widoki daje VestraNode</h2>
+<p>Odchylenie od sąsiadów: kolor każdego piksela porównuje się z przewidywaniem z sąsiadów, duże odchylenia uznaje się za szum.</p>
+<p>Najmłodszy bit (LSB): pokazuje osobno płaszczyznę najmłodszych bitów; w „czystych” zdjęciach wygląda jak naturalny szum, a po zapisaniu danych staje się zbyt równomierna.</p>
+<p>Entropia LSB, chi-kwadrat i reszta: testy szukające statystycznych śladów zapisu.</p>
+<h2>Jak korzystać</h2>
+<p>Otwórz sekcję „Steganaliza”, wgraj zdjęcie i wybierz widok oraz gradient kolorów. W statystykach zobaczysz liczbę zaszumionych kanałów, wskaźnik zabrudzenia i rozkład chunków według poziomu szumu.</p>
+<p>Aby zobaczyć, co zmieniło kodowanie, porównaj zdjęcie przed i po w trybie „Stego”: czwarty blok pokaże steganalizę wyniku.</p>
+<h2>Co to oznacza w praktyce</h2>
+<p>Żaden test nie dowodzi, że danych nie ma, ale gwałtowny wzrost „szumu” po kodowaniu to powód, by zmienić wersję lub zdjęcie. Dlatego ChunkyV1.1 w VestraNode zmienia wartości tylko o ±1 w stronę mniejszego szumu.</p>
+<p><a class="cta" href="/#/stego">Wypróbuj w VestraNode →</a></p>
+<aside><h2>Przeczytaj też</h2><ul><li><a href="/scho-take-steganografiya/">Czym jest steganografia: LSB, DCT i chunki prostymi słowami</a></li><li><a href="/yak-prihovati-tekst-u-foto/">Jak ukryć tekst w zdjęciu online: krok po kroku</a></li></ul></aside>
+</template>
+<template data-page="redaktor-nod-shifruvalniki" data-title="Wizualny edytor węzłów do szyfrów z eksportem do Pythona — VestraNode" data-desc="Buduj szyfry i potoki stego z węzłów: Base64, Cezar, Vigenère, XOR, warunki. Kontrola dekodowania i eksport projektu do samodzielnego pliku Python.">
+<h1>Edytor węzłów: szyfry i potoki stego bez kodu</h1>
+<p class="lead">VestraNode pozwala złożyć własny szyfr z gotowych węzłów, ukryć wynik w zdjęciu i jednym kliknięciem dostać bibliotekę Python ze wszystkim w środku.</p>
+<h2>Co potrafią węzły</h2>
+<p>Import tekstu, klucza, liczby, przełącznika logicznego i zdjęcia; konwersje między tekstem, bitami i liczbami; ponad 18 szyfrów (Base64/32/85, Cezar, Vigenère, XOR, Atbasz, ROT, Morse, szyfr strumieniowy SHA-256); arytmetyka, logika i warunki.</p>
+<p>Porty mają kolor typu, a edytor nie przepuści niezgodnych połączeń ani cykli.</p>
+<h2>Kontrola dekodowania</h2>
+<p>Przycisk „Dekodowanie” sprawdza, czy projekt potrafi zwrócić dane wejściowe: pokazuje węzły bez operacji odwrotnej na drodze do „Stego” (np. hash) i przepuszcza przykładowe wartości tam i z powrotem. Takie węzły można stawiać tylko na bocznych gałęziach, na przykład dla klucza.</p>
+<h2>Eksport do Pythona</h2>
+<p>Gotowy projekt eksportuje się do samodzielnego pliku .py: biblioteka i wiersz poleceń, potrzebne tylko numpy i Pillow. Do dwudziestu węzłów eksport kosztuje 1 gwiazdkę Telegram.</p>
+<p><a class="cta" href="/#/stego">Wypróbuj w VestraNode →</a></p>
+<aside><h2>Przeczytaj też</h2><ul><li><a href="/yak-prihovati-tekst-u-foto/">Jak ukryć tekst w zdjęciu online: krok po kroku</a></li><li><a href="/stego-v-telegram/">Jak ukryć tekst w zdjęciu, aby przetrwał Telegram</a></li></ul></aside>
+</template>

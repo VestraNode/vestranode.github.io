@@ -34,7 +34,7 @@
     <nav><a href="#uk">Українською</a><a href="#en">English</a></nav>
   </header>
   <main>
-    <section id="uk" lang="uk">
+    <section id="uk" lang="uk" data-no-i18n>
       <h1>Політика конфіденційності</h1>
       <p class="date">Чинна з 30 грудня 2026 року</p>
       <p>Ця політика стосується сайту <a href="https://vn.raimex.space/">vn.raimex.space</a> та програми VestraNode для Windows. Їх розробляє Raimex Crucible.</p>
@@ -139,5 +139,14 @@
     </section>
   </main>
   <footer>© 2026 Raimex Crucible · <a href="/">vn.raimex.space</a></footer>
+  <script type="module">
+    import { LANG } from '/js/i18n.js';
+    // не українською: англійський текст показуємо першим
+    if (LANG !== 'uk') {
+      const uk = document.getElementById('uk'), en = document.getElementById('en');
+      uk.parentNode.insertBefore(en, uk);
+      document.title = 'Privacy Policy — VestraNode';
+    }
+  </script>
 </body>
 </html>

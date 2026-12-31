@@ -1,5 +1,6 @@
 // settings.js — налаштування сайту: тема, допоміжний (акцентний) колір, анімації, редактор
-import { h, store, setTheme, setAccent, setScale, DEFAULT_SCALE, toast, confirmDialog, applyAppearance } from '../core.js';
+import { h, store, setTheme, setAccent, setScale, DEFAULT_SCALE, toast, confirmDialog, applyAppearance, select } from '../core.js';
+import { LANGS, savedLang, setLang } from '../i18n.js';
 
 const SWATCHES = ['#7c9cff', '#5fd68a', '#ffb454', '#ff6b9a', '#b48cff', '#4dd0e1', '#ff7a59', '#e8e8e8'];
 
@@ -25,6 +26,8 @@ export default {
     custom.oninput = () => { setAccent(custom.value); paint(); };
     paint();
 
+    const language = select([['', 'Як у системі'], ...Object.entries(LANGS)], savedLang(), setLang);
+
     const theme = h('div', { class: 'seg' });
     const paintTheme = () => theme.replaceChildren(
       ...[['dark', '🌙 Темна'], ['light', '☀ Світла']].map(([id, label]) => h('button', { class: store.get('theme', 'dark') === id ? 'on' : '', onclick: () => { setTheme(id); paintTheme(); } }, label)));
@@ -41,6 +44,7 @@ export default {
       h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Налаштування'), h('div', { class: 'sub' }, 'Усе зберігається в браузері й діє на всіх сторінках'))),
       h('div', { class: 'settings' },
         h('div', { class: 'card' },
+          row('Мова', 'Мова інтерфейсу. «Як у системі» — за мовою браузера чи пристрою.', language),
           row('Тема', 'За замовчуванням темна. Перемикати можна й у меню аватара.', theme),
           row('Допоміжний колір', 'Колір кнопок, виділень і акцентів у всьому інтерфейсі.', swatches),
           row('Масштаб інтерфейсу', 'Розмір усього сайту (типово 71 %, тобто менший у 1,4 раза за 100 %).', scaleCtl),
